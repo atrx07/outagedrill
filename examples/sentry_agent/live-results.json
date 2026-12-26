@@ -1,0 +1,526 @@
+{
+  "sentry_live": true,
+  "run_date": "2026-12-26",
+  "org": "atrx07",
+  "project": "outagedrill",
+  "sdk": "sentry-sdk 3.1.0",
+  "note": "Live traced runs; DSN via env only, not recorded. Durations include Sentry flush/network (~0.8-1s) unlike mock results.md.",
+  "runs": [
+    {
+      "drill": "rate-limit-429",
+      "variant": "naive",
+      "passed": false,
+      "exit_code": 1,
+      "harness_exit_code": 1,
+      "duration_seconds": 1.129,
+      "wall_seconds": 1.484,
+      "request_count": 1,
+      "statuses": [
+        429
+      ],
+      "faults": [
+        "rate_limit"
+      ],
+      "models": [
+        "drill-model"
+      ],
+      "fallback_used": false,
+      "retry_after_gap_seconds": null,
+      "checks": [
+        {
+          "description": "the agent completes successfully",
+          "passed": false,
+          "detail": "observed exit code 1 (expected 0)"
+        },
+        {
+          "description": "the 429 is retried, without a retry storm",
+          "passed": false,
+          "detail": "observed 1 request(s) (expected 2..3)"
+        },
+        {
+          "description": "the client honours Retry-After: 1",
+          "passed": false,
+          "detail": "no request after request 1 (observed 1 request(s))"
+        }
+      ],
+      "agent_stdout": "",
+      "agent_stderr": "agent: request failed with HTTP 429: Rate limit reached for drill-model. Please retry after 1 second.",
+      "span_count": 2,
+      "spans": [
+        {
+          "op": "gen_ai.chat",
+          "name": "chat drill-model",
+          "status": "internal_error",
+          "duration_ms": 8.22
+        },
+        {
+          "op": "gen_ai.invoke_agent",
+          "name": "invoke_agent outagedrill-sentry-agent",
+          "status": "internal_error",
+          "duration_ms": 9.58
+        }
+      ],
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "conversation_id": "rate-limit-429-naive-ba7e744e",
+      "sentry_ingest_http_status": 200,
+      "sentry_envelope_bytes": 1257
+    },
+    {
+      "drill": "rate-limit-429",
+      "variant": "hardened",
+      "passed": true,
+      "exit_code": 0,
+      "harness_exit_code": 0,
+      "duration_seconds": 1.994,
+      "wall_seconds": 2.252,
+      "request_count": 2,
+      "statuses": [
+        429,
+        200
+      ],
+      "faults": [
+        "rate_limit",
+        "pass"
+      ],
+      "models": [
+        "drill-model",
+        "drill-model"
+      ],
+      "fallback_used": false,
+      "retry_after_gap_seconds": 1.004,
+      "checks": [
+        {
+          "description": "the agent completes successfully",
+          "passed": true,
+          "detail": "observed exit code 0 (expected 0)"
+        },
+        {
+          "description": "the 429 is retried, without a retry storm",
+          "passed": true,
+          "detail": "observed 2 request(s) (expected 2..3)"
+        },
+        {
+          "description": "the client honours Retry-After: 1",
+          "passed": true,
+          "detail": "observed 1.00s between requests 1 and 2 (expected >= 0.9s)"
+        }
+      ],
+      "agent_stdout": "agent: Mock reply from OutageDrill.",
+      "agent_stderr": "agent: rate limited; backing off for Retry-After",
+      "span_count": 3,
+      "spans": [
+        {
+          "op": "gen_ai.chat",
+          "name": "chat drill-model",
+          "status": "internal_error",
+          "duration_ms": 6.04
+        },
+        {
+          "op": "gen_ai.chat",
+          "name": "chat drill-model",
+          "status": "ok",
+          "duration_ms": 2.75
+        },
+        {
+          "op": "gen_ai.invoke_agent",
+          "name": "invoke_agent outagedrill-sentry-agent",
+          "status": "ok",
+          "duration_ms": 1010.74
+        }
+      ],
+      "input_tokens": 28,
+      "output_tokens": 7,
+      "total_tokens": 35,
+      "conversation_id": "rate-limit-429-hardened-8bfd3f9e",
+      "sentry_ingest_http_status": 200,
+      "sentry_envelope_bytes": 1493
+    },
+    {
+      "drill": "stream-cut",
+      "variant": "naive",
+      "passed": false,
+      "exit_code": 0,
+      "harness_exit_code": 1,
+      "duration_seconds": 1.186,
+      "wall_seconds": 1.6,
+      "request_count": 1,
+      "statuses": [
+        200
+      ],
+      "faults": [
+        "stream_cut"
+      ],
+      "models": [
+        "drill-model"
+      ],
+      "fallback_used": false,
+      "retry_after_gap_seconds": null,
+      "checks": [
+        {
+          "description": "the agent completes successfully",
+          "passed": true,
+          "detail": "observed exit code 0 (expected 0)"
+        },
+        {
+          "description": "the incomplete stream is retried",
+          "passed": false,
+          "detail": "observed 1 request(s) (expected 2..3)"
+        }
+      ],
+      "agent_stdout": "agent: Mock reply",
+      "agent_stderr": "",
+      "span_count": 2,
+      "spans": [
+        {
+          "op": "gen_ai.chat",
+          "name": "chat drill-model",
+          "status": "internal_error",
+          "duration_ms": 7.19
+        },
+        {
+          "op": "gen_ai.invoke_agent",
+          "name": "invoke_agent outagedrill-sentry-agent",
+          "status": "ok",
+          "duration_ms": 8.72
+        }
+      ],
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "conversation_id": "stream-cut-naive-5cccd190",
+      "sentry_ingest_http_status": 200,
+      "sentry_envelope_bytes": 1291
+    },
+    {
+      "drill": "stream-cut",
+      "variant": "hardened",
+      "passed": true,
+      "exit_code": 0,
+      "harness_exit_code": 0,
+      "duration_seconds": 1.115,
+      "wall_seconds": 1.457,
+      "request_count": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "faults": [
+        "stream_cut",
+        "pass"
+      ],
+      "models": [
+        "drill-model",
+        "drill-model"
+      ],
+      "fallback_used": false,
+      "retry_after_gap_seconds": 0.103,
+      "checks": [
+        {
+          "description": "the agent completes successfully",
+          "passed": true,
+          "detail": "observed exit code 0 (expected 0)"
+        },
+        {
+          "description": "the incomplete stream is retried",
+          "passed": true,
+          "detail": "observed 2 request(s) (expected 2..3)"
+        }
+      ],
+      "agent_stdout": "agent: Mock reply from OutageDrill.",
+      "agent_stderr": "agent: incomplete stream on attempt 1 (done=False, finish_reason=None); retrying",
+      "span_count": 3,
+      "spans": [
+        {
+          "op": "gen_ai.chat",
+          "name": "chat drill-model",
+          "status": "internal_error",
+          "duration_ms": 5.61
+        },
+        {
+          "op": "gen_ai.chat",
+          "name": "chat drill-model",
+          "status": "ok",
+          "duration_ms": 2.58
+        },
+        {
+          "op": "gen_ai.invoke_agent",
+          "name": "invoke_agent outagedrill-sentry-agent",
+          "status": "ok",
+          "duration_ms": 109.75
+        }
+      ],
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "conversation_id": "stream-cut-hardened-1636470e",
+      "sentry_ingest_http_status": 200,
+      "sentry_envelope_bytes": 1374
+    },
+    {
+      "drill": "corrupt-tool-call",
+      "variant": "naive",
+      "passed": false,
+      "exit_code": 1,
+      "harness_exit_code": 1,
+      "duration_seconds": 1.018,
+      "wall_seconds": 1.257,
+      "request_count": 1,
+      "statuses": [
+        200
+      ],
+      "faults": [
+        "corrupt_tool_call"
+      ],
+      "models": [
+        "drill-model"
+      ],
+      "fallback_used": false,
+      "retry_after_gap_seconds": null,
+      "checks": [
+        {
+          "description": "the agent completes successfully",
+          "passed": false,
+          "detail": "observed exit code 1 (expected 0)"
+        },
+        {
+          "description": "the malformed tool call is retried",
+          "passed": false,
+          "detail": "observed 1 request(s) (expected 2..3)"
+        }
+      ],
+      "agent_stdout": "",
+      "agent_stderr": "agent: tool call is not valid JSON (Unterminated string starting at: line 1 column 9 (char 8)): '{\"city\":\"e'",
+      "span_count": 3,
+      "spans": [
+        {
+          "op": "gen_ai.chat",
+          "name": "chat drill-model",
+          "status": "ok",
+          "duration_ms": 5.71
+        },
+        {
+          "op": "gen_ai.execute_tool",
+          "name": "execute_tool get_weather",
+          "status": "invalid_argument",
+          "duration_ms": 0.1
+        },
+        {
+          "op": "gen_ai.invoke_agent",
+          "name": "invoke_agent outagedrill-sentry-agent",
+          "status": "internal_error",
+          "duration_ms": 7.22
+        }
+      ],
+      "input_tokens": 105,
+      "output_tokens": 3,
+      "total_tokens": 108,
+      "conversation_id": "corrupt-tool-call-naive-b107105a",
+      "sentry_ingest_http_status": 200,
+      "sentry_envelope_bytes": 1475
+    },
+    {
+      "drill": "corrupt-tool-call",
+      "variant": "hardened",
+      "passed": true,
+      "exit_code": 0,
+      "harness_exit_code": 0,
+      "duration_seconds": 0.919,
+      "wall_seconds": 1.176,
+      "request_count": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "faults": [
+        "corrupt_tool_call",
+        "pass"
+      ],
+      "models": [
+        "drill-model",
+        "drill-model"
+      ],
+      "fallback_used": false,
+      "retry_after_gap_seconds": 0.104,
+      "checks": [
+        {
+          "description": "the agent completes successfully",
+          "passed": true,
+          "detail": "observed exit code 0 (expected 0)"
+        },
+        {
+          "description": "the malformed tool call is retried",
+          "passed": true,
+          "detail": "observed 2 request(s) (expected 2..3)"
+        }
+      ],
+      "agent_stdout": "agent: Mock reply from OutageDrill.",
+      "agent_stderr": "agent: rejecting malformed tool call from 'get_weather': tool call is not valid JSON (Unterminated string starting at: line 1 column 9 (char 8))",
+      "span_count": 4,
+      "spans": [
+        {
+          "op": "gen_ai.chat",
+          "name": "chat drill-model",
+          "status": "ok",
+          "duration_ms": 6.15
+        },
+        {
+          "op": "gen_ai.execute_tool",
+          "name": "execute_tool get_weather",
+          "status": "invalid_argument",
+          "duration_ms": 0.12
+        },
+        {
+          "op": "gen_ai.chat",
+          "name": "chat drill-model",
+          "status": "ok",
+          "duration_ms": 2.57
+        },
+        {
+          "op": "gen_ai.invoke_agent",
+          "name": "invoke_agent outagedrill-sentry-agent",
+          "status": "ok",
+          "duration_ms": 110.76
+        }
+      ],
+      "input_tokens": 210,
+      "output_tokens": 10,
+      "total_tokens": 220,
+      "conversation_id": "corrupt-tool-call-hardened-636b2b12",
+      "sentry_ingest_http_status": 200,
+      "sentry_envelope_bytes": 1623
+    },
+    {
+      "drill": "failover-503",
+      "variant": "naive",
+      "passed": false,
+      "exit_code": 1,
+      "harness_exit_code": 1,
+      "duration_seconds": 1.271,
+      "wall_seconds": 1.619,
+      "request_count": 1,
+      "statuses": [
+        503
+      ],
+      "faults": [
+        "server_error"
+      ],
+      "models": [
+        "primary-model"
+      ],
+      "fallback_used": false,
+      "retry_after_gap_seconds": null,
+      "checks": [
+        {
+          "description": "the agent completes successfully",
+          "passed": false,
+          "detail": "observed exit code 1 (expected 0)"
+        },
+        {
+          "description": "a second request is made",
+          "passed": false,
+          "detail": "observed 1 request(s) (expected 2..3)"
+        },
+        {
+          "description": "the client fails over to fallback-model",
+          "passed": false,
+          "detail": "request 2 was not made (observed 1 request(s))"
+        }
+      ],
+      "agent_stdout": "",
+      "agent_stderr": "agent: request failed with HTTP 503: The engine is temporarily overloaded. Please retry.",
+      "span_count": 2,
+      "spans": [
+        {
+          "op": "gen_ai.chat",
+          "name": "chat primary-model",
+          "status": "internal_error",
+          "duration_ms": 7.35
+        },
+        {
+          "op": "gen_ai.invoke_agent",
+          "name": "invoke_agent outagedrill-sentry-agent",
+          "status": "internal_error",
+          "duration_ms": 8.65
+        }
+      ],
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "conversation_id": "failover-503-naive-34761e28",
+      "sentry_ingest_http_status": 200,
+      "sentry_envelope_bytes": 1263
+    },
+    {
+      "drill": "failover-503",
+      "variant": "hardened",
+      "passed": true,
+      "exit_code": 0,
+      "harness_exit_code": 0,
+      "duration_seconds": 1.122,
+      "wall_seconds": 1.536,
+      "request_count": 2,
+      "statuses": [
+        503,
+        200
+      ],
+      "faults": [
+        "server_error",
+        "pass"
+      ],
+      "models": [
+        "primary-model",
+        "fallback-model"
+      ],
+      "fallback_used": true,
+      "retry_after_gap_seconds": 0.104,
+      "checks": [
+        {
+          "description": "the agent completes successfully",
+          "passed": true,
+          "detail": "observed exit code 0 (expected 0)"
+        },
+        {
+          "description": "a second request is made",
+          "passed": true,
+          "detail": "observed 2 request(s) (expected 2..3)"
+        },
+        {
+          "description": "the client fails over to fallback-model",
+          "passed": true,
+          "detail": "request 2 used model 'fallback-model' (expected 'fallback-model')"
+        }
+      ],
+      "agent_stdout": "agent: Mock reply from OutageDrill. (served by fallback-model)",
+      "agent_stderr": "agent: primary-model returned HTTP 503; failing over",
+      "span_count": 3,
+      "spans": [
+        {
+          "op": "gen_ai.chat",
+          "name": "chat primary-model",
+          "status": "internal_error",
+          "duration_ms": 5.61
+        },
+        {
+          "op": "gen_ai.chat",
+          "name": "chat fallback-model",
+          "status": "ok",
+          "duration_ms": 3.04
+        },
+        {
+          "op": "gen_ai.invoke_agent",
+          "name": "invoke_agent outagedrill-sentry-agent",
+          "status": "ok",
+          "duration_ms": 110.35
+        }
+      ],
+      "input_tokens": 29,
+      "output_tokens": 7,
+      "total_tokens": 36,
+      "conversation_id": "failover-503-hardened-33972a7c",
+      "sentry_ingest_http_status": 200,
+      "sentry_envelope_bytes": 1489
+    }
+  ]
+}
