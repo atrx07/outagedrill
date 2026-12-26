@@ -17,12 +17,13 @@ import json, os, sys, time, urllib.error, urllib.request
 
 base = os.environ["OPENAI_BASE_URL"]
 url = base + "/chat/completions"
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 def post(model, stream=False):
     body = json.dumps({"model": model, "stream": stream, "messages": [{"role": "user", "content": "hi"}]})
     req = urllib.request.Request(url, data=body.encode(), headers={"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=5) as resp:
+        with opener.open(req, timeout=5) as resp:
             return resp.status, resp.read().decode()
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read().decode()

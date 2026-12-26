@@ -11,6 +11,7 @@ from __future__ import annotations
 import http.client
 import json
 import socket
+import socketserver
 import ssl
 import threading
 import time
@@ -747,6 +748,15 @@ class DrillHTTPServer(ThreadingHTTPServer):
     def __init__(self, server_address: tuple[str, int], state: DrillState) -> None:
         self.state = state
         super().__init__(server_address, DrillHandler)
+
+    def server_bind(self) -> None:
+        # HTTPServer.server_bind() resolves socket.getfqdn(host) just to fill in
+        # ``server_name``. On macOS that reverse-DNS lookup can block for 30+
+        # seconds, and the proxy never uses it, so bind without touching DNS.
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = str(host)
+        self.server_port = port
 
 
 def create_server(

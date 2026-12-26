@@ -596,9 +596,26 @@ def test_on_event_callback_receives_finished_snapshot(make_proxy) -> None:
     proxy = make_proxy({"name": "events", "steps": [{"fault": "rate_limit", "retry_after": 0}]}, on_event=events.append)
     assert proxy.json_request(OPENAI_BODY)[0] == 429
     assert proxy.json_request(OPENAI_BODY)[0] == 200
+    # The callback fires on the handler thread just after the response is sent.
+    deadline = time.time() + 2.0
+    while len(events) < 2 and time.time() < deadline:
+        time.sleep(0.01)
     assert [event["status"] for event in events] == [429, 200]
     assert [event["fault"] for event in events] == ["rate_limit", "pass"]
     assert all(event["finished_at"] is not None for event in events)
+
+
+def test_server_bind_skips_reverse_dns(make_proxy, monkeypatch) -> None:
+    def fail_getfqdn(*args: Any, **kwargs: Any) -> str:
+        raise AssertionError("server bind must not perform a reverse-DNS lookup")
+
+    monkeypatch.setattr(socket, "getfqdn", fail_getfqdn)
+    proxy = make_proxy({"name": "no-dns", "steps": []})
+    status, health = proxy.get_json("/__outagedrill/health")
+    assert status == 200
+    assert health["plan"] == "no-dns"
+    assert proxy.server.server_name == "127.0.0.1"
+    assert proxy.server.server_port == proxy.port
 
 
 # ---------------------------------------------------------------------------

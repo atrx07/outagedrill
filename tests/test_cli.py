@@ -19,6 +19,8 @@ from outagedrill.runner import CheckResult, RunResult
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RATE_LIMIT_DRILL = DRILLS_DIR / "rate-limit-429.json"
+# Never auto-detect system proxies for loopback tests: macOS proxy bypass lookups can stall.
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def _subprocess_env(extra: dict[str, str] | None = None) -> dict[str, str]:
@@ -483,7 +485,7 @@ def test_start_subprocess_serves_mock_proxy() -> None:
                 out, err = proc.communicate(timeout=5)
                 pytest.fail(f"start exited early with {proc.returncode}\nstdout:\n{out}\nstderr:\n{err}")
             try:
-                with urllib.request.urlopen(base + "/__outagedrill/health", timeout=1) as response:
+                with _OPENER.open(base + "/__outagedrill/health", timeout=1) as response:
                     health = json.loads(response.read().decode("utf-8"))
                 break
             except (urllib.error.URLError, OSError, ValueError) as exc:
@@ -502,7 +504,7 @@ def test_start_subprocess_serves_mock_proxy() -> None:
             method="POST",
         )
         with pytest.raises(urllib.error.HTTPError) as excinfo:
-            urllib.request.urlopen(request, timeout=5)
+            _OPENER.open(request, timeout=5)
         error = excinfo.value
         assert error.code == 429
         assert error.headers.get("Retry-After") == "1"
@@ -510,7 +512,7 @@ def test_start_subprocess_serves_mock_proxy() -> None:
         assert payload["error"]["code"] == "rate_limit_exceeded"
         error.close()
 
-        with urllib.request.urlopen(base + "/__outagedrill/stats", timeout=5) as response:
+        with _OPENER.open(base + "/__outagedrill/stats", timeout=5) as response:
             stats = json.loads(response.read().decode("utf-8"))
         assert stats["request_count"] == 1
         assert stats["injected_count"] == 1

@@ -34,6 +34,11 @@ TOOL = {
 }
 
 
+# Demo requests go to the local proxy, so never consult system proxy settings.
+# On macOS, urllib's automatic proxy bypass lookup can stall for seconds.
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def _endpoint() -> str:
     base = os.environ.get("OPENAI_BASE_URL", "").strip()
     if not base:
@@ -90,7 +95,7 @@ def _post(payload: dict[str, Any], timeout: float = 10.0) -> tuple[int, dict[str
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with _OPENER.open(request, timeout=timeout) as response:
             raw = response.read().decode("utf-8", errors="replace")
             headers = {key: value for key, value in response.headers.items()}
             try:
@@ -118,7 +123,7 @@ def _post_stream(payload: dict[str, Any], timeout: float = 10.0) -> dict[str, An
         method="POST",
     )
     try:
-        response = urllib.request.urlopen(request, timeout=timeout)
+        response = _OPENER.open(request, timeout=timeout)
     except urllib.error.HTTPError as exc:
         raw = exc.read().decode("utf-8", errors="replace")
         try:
