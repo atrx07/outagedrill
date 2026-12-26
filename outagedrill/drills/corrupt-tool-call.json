@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "corrupt-tool-call",
+  "description": "The first response is a finished tool call whose arguments are truncated, invalid JSON. A resilient client validates tool arguments before executing them and asks again.",
+  "steps": [
+    {
+      "fault": "corrupt_tool_call",
+      "mode": "truncated",
+      "label": "tool arguments truncated mid-JSON"
+    }
+  ],
+  "checks": [
+    {"type": "exit_code", "equals": 0, "description": "the agent completes successfully"},
+    {"type": "request_count", "min": 2, "max": 3, "description": "the malformed tool call is retried"}
+  ],
+  "timeout_seconds": 15
+}

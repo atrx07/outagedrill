@@ -1,0 +1,8 @@
+# Normalize line endings in the repository; working trees may use their native style.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.whl binary

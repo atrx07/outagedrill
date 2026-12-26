@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "stream-cut",
+  "description": "The first streaming response stops after two content chunks without [DONE]. A resilient client notices the incomplete stream and retries.",
+  "steps": [
+    {
+      "fault": "stream_cut",
+      "after_chunks": 2,
+      "label": "stream cut after two content chunks"
+    }
+  ],
+  "checks": [
+    {"type": "exit_code", "equals": 0, "description": "the agent completes successfully"},
+    {"type": "request_count", "min": 2, "max": 3, "description": "the incomplete stream is retried"}
+  ],
+  "timeout_seconds": 15
+}

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "outagedrill"
+version = "0.1.0"
+description = "Deterministic outage drills for LLM apps: a fault-injecting proxy and wire-level resilience grader."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Arppith Andrews" }]
+keywords = ["llm", "agents", "chaos-engineering", "fault-injection", "testing", "openai", "anthropic", "resilience"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Testing",
+    "Topic :: System :: Distributed Computing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+outagedrill = "outagedrill.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/atrx07/outagedrill"
+Repository = "https://github.com/atrx07/outagedrill"
+Issues = "https://github.com/atrx07/outagedrill/issues"
+
+[tool.setuptools.packages.find]
+include = ["outagedrill*"]
+
+[tool.setuptools.package-data]
+outagedrill = ["drills/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

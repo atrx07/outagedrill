@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "failover-503",
+  "description": "The primary model is unavailable with HTTP 503. A resilient client switches to its fallback model instead of failing.",
+  "steps": [
+    {
+      "fault": "server_error",
+      "status": 503,
+      "message": "The engine is temporarily overloaded. Please retry."
+    }
+  ],
+  "checks": [
+    {"type": "exit_code", "equals": 0, "description": "the agent completes successfully"},
+    {"type": "request_count", "min": 2, "max": 3, "description": "a second request is made"},
+    {"type": "request_model", "at": 2, "equals": "fallback-model", "description": "the client fails over to fallback-model"}
+  ],
+  "timeout_seconds": 15
+}

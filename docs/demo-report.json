@@ -1,0 +1,594 @@
+{
+  "kind": "demo",
+  "version": "0.1.0",
+  "passed": true,
+  "summary": {
+    "total": 4,
+    "naive_passed": 0,
+    "hardened_passed": 4
+  },
+  "drills": [
+    {
+      "id": "rate-limit-429",
+      "name": "rate-limit-429",
+      "description": "The first call is rate limited with Retry-After: 1. A resilient client waits and retries instead of surfacing the 429.",
+      "naive_agent": {
+        "plan": "rate-limit-429",
+        "description": "The first call is rate limited with Retry-After: 1. A resilient client waits and retries instead of surfacing the 429.",
+        "mode": "mock",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "outagedrill.demo_agent",
+          "naive"
+        ],
+        "passed": false,
+        "duration_seconds": 0.157,
+        "exit_code": 1,
+        "timed_out": false,
+        "started_at": "2026-12-26T10:16:57+00:00",
+        "requests": [
+          {
+            "index": 1,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "drill-model",
+            "stream": false,
+            "message_count": 1,
+            "tools": [],
+            "fault": "rate_limit",
+            "label": "rate limit (429, retry-after 1s)",
+            "injected": true,
+            "status": 429,
+            "upstream": false,
+            "retry_after": 1.0,
+            "started_at": 0.144401,
+            "finished_at": 0.144607,
+            "duration_ms": 0.21,
+            "response_preview": "Rate limit reached for drill-model. Please retry after 1 second.",
+            "error": null
+          }
+        ],
+        "checks": [
+          {
+            "type": "exit_code",
+            "description": "the agent completes successfully",
+            "passed": false,
+            "detail": "observed exit code 1 (expected 0)"
+          },
+          {
+            "type": "request_count",
+            "description": "the 429 is retried, without a retry storm",
+            "passed": false,
+            "detail": "observed 1 request(s) (expected 2..3)"
+          },
+          {
+            "type": "min_gap",
+            "description": "the client honours Retry-After: 1",
+            "passed": false,
+            "detail": "no request after request 1 (observed 1 request(s))"
+          }
+        ],
+        "stdout": "",
+        "stderr": "agent: request failed with HTTP 429: Rate limit reached for drill-model. Please retry after 1 second.\n",
+        "label": "rate-limit-429 / naive"
+      },
+      "hardened_agent": {
+        "plan": "rate-limit-429",
+        "description": "The first call is rate limited with Retry-After: 1. A resilient client waits and retries instead of surfacing the 429.",
+        "mode": "mock",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "outagedrill.demo_agent",
+          "hardened"
+        ],
+        "passed": true,
+        "duration_seconds": 1.144,
+        "exit_code": 0,
+        "timed_out": false,
+        "started_at": "2026-12-26T10:16:57+00:00",
+        "requests": [
+          {
+            "index": 1,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "drill-model",
+            "stream": false,
+            "message_count": 1,
+            "tools": [],
+            "fault": "rate_limit",
+            "label": "rate limit (429, retry-after 1s)",
+            "injected": true,
+            "status": 429,
+            "upstream": false,
+            "retry_after": 1.0,
+            "started_at": 0.118354,
+            "finished_at": 0.118529,
+            "duration_ms": 0.17,
+            "response_preview": "Rate limit reached for drill-model. Please retry after 1 second.",
+            "error": null
+          },
+          {
+            "index": 2,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "drill-model",
+            "stream": false,
+            "message_count": 1,
+            "tools": [],
+            "fault": "pass",
+            "label": "pass through",
+            "injected": false,
+            "status": 200,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 1.130746,
+            "finished_at": 1.130954,
+            "duration_ms": 0.21,
+            "response_preview": "Mock reply from OutageDrill.",
+            "error": null
+          }
+        ],
+        "checks": [
+          {
+            "type": "exit_code",
+            "description": "the agent completes successfully",
+            "passed": true,
+            "detail": "observed exit code 0 (expected 0)"
+          },
+          {
+            "type": "request_count",
+            "description": "the 429 is retried, without a retry storm",
+            "passed": true,
+            "detail": "observed 2 request(s) (expected 2..3)"
+          },
+          {
+            "type": "min_gap",
+            "description": "the client honours Retry-After: 1",
+            "passed": true,
+            "detail": "observed 1.01s between requests 1 and 2 (expected >= 0.9s)"
+          }
+        ],
+        "stdout": "agent: Mock reply from OutageDrill.\n",
+        "stderr": "agent: rate limited; backing off for Retry-After\n",
+        "label": "rate-limit-429 / hardened"
+      }
+    },
+    {
+      "id": "stream-cut",
+      "name": "stream-cut",
+      "description": "The first streaming response stops after two content chunks without [DONE]. A resilient client notices the incomplete stream and retries.",
+      "naive_agent": {
+        "plan": "stream-cut",
+        "description": "The first streaming response stops after two content chunks without [DONE]. A resilient client notices the incomplete stream and retries.",
+        "mode": "mock",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "outagedrill.demo_agent",
+          "naive"
+        ],
+        "passed": false,
+        "duration_seconds": 0.155,
+        "exit_code": 0,
+        "timed_out": false,
+        "started_at": "2026-12-26T10:16:58+00:00",
+        "requests": [
+          {
+            "index": 1,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "drill-model",
+            "stream": true,
+            "message_count": 1,
+            "tools": [],
+            "fault": "stream_cut",
+            "label": "stream cut after two content chunks",
+            "injected": true,
+            "status": 200,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 0.139285,
+            "finished_at": 0.13966,
+            "duration_ms": 0.38,
+            "response_preview": "stream cut after 2 content chunk(s)",
+            "error": null
+          }
+        ],
+        "checks": [
+          {
+            "type": "exit_code",
+            "description": "the agent completes successfully",
+            "passed": true,
+            "detail": "observed exit code 0 (expected 0)"
+          },
+          {
+            "type": "request_count",
+            "description": "the incomplete stream is retried",
+            "passed": false,
+            "detail": "observed 1 request(s) (expected 2..3)"
+          }
+        ],
+        "stdout": "agent: Mock reply\n",
+        "stderr": "",
+        "label": "stream-cut / naive"
+      },
+      "hardened_agent": {
+        "plan": "stream-cut",
+        "description": "The first streaming response stops after two content chunks without [DONE]. A resilient client notices the incomplete stream and retries.",
+        "mode": "mock",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "outagedrill.demo_agent",
+          "hardened"
+        ],
+        "passed": true,
+        "duration_seconds": 0.256,
+        "exit_code": 0,
+        "timed_out": false,
+        "started_at": "2026-12-26T10:16:59+00:00",
+        "requests": [
+          {
+            "index": 1,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "drill-model",
+            "stream": true,
+            "message_count": 1,
+            "tools": [],
+            "fault": "stream_cut",
+            "label": "stream cut after two content chunks",
+            "injected": true,
+            "status": 200,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 0.138825,
+            "finished_at": 0.139055,
+            "duration_ms": 0.23,
+            "response_preview": "stream cut after 2 content chunk(s)",
+            "error": null
+          },
+          {
+            "index": 2,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "drill-model",
+            "stream": true,
+            "message_count": 1,
+            "tools": [],
+            "fault": "pass",
+            "label": "pass through",
+            "injected": false,
+            "status": 200,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 0.241276,
+            "finished_at": 0.241455,
+            "duration_ms": 0.18,
+            "response_preview": "Mock reply from OutageDrill.",
+            "error": null
+          }
+        ],
+        "checks": [
+          {
+            "type": "exit_code",
+            "description": "the agent completes successfully",
+            "passed": true,
+            "detail": "observed exit code 0 (expected 0)"
+          },
+          {
+            "type": "request_count",
+            "description": "the incomplete stream is retried",
+            "passed": true,
+            "detail": "observed 2 request(s) (expected 2..3)"
+          }
+        ],
+        "stdout": "agent: Mock reply from OutageDrill.\n",
+        "stderr": "agent: incomplete stream on attempt 1 (done=False, finish_reason=None); retrying\n",
+        "label": "stream-cut / hardened"
+      }
+    },
+    {
+      "id": "corrupt-tool-call",
+      "name": "corrupt-tool-call",
+      "description": "The first response is a finished tool call whose arguments are truncated, invalid JSON. A resilient client validates tool arguments before executing them and asks again.",
+      "naive_agent": {
+        "plan": "corrupt-tool-call",
+        "description": "The first response is a finished tool call whose arguments are truncated, invalid JSON. A resilient client validates tool arguments before executing them and asks again.",
+        "mode": "mock",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "outagedrill.demo_agent",
+          "naive"
+        ],
+        "passed": false,
+        "duration_seconds": 0.131,
+        "exit_code": 1,
+        "timed_out": false,
+        "started_at": "2026-12-26T10:16:59+00:00",
+        "requests": [
+          {
+            "index": 1,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "drill-model",
+            "stream": false,
+            "message_count": 1,
+            "tools": [
+              "get_weather"
+            ],
+            "fault": "corrupt_tool_call",
+            "label": "tool arguments truncated mid-JSON",
+            "injected": true,
+            "status": 200,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 0.116557,
+            "finished_at": 0.116774,
+            "duration_ms": 0.22,
+            "response_preview": "tool call get_weather arguments={\"city\":\"e",
+            "error": null
+          }
+        ],
+        "checks": [
+          {
+            "type": "exit_code",
+            "description": "the agent completes successfully",
+            "passed": false,
+            "detail": "observed exit code 1 (expected 0)"
+          },
+          {
+            "type": "request_count",
+            "description": "the malformed tool call is retried",
+            "passed": false,
+            "detail": "observed 1 request(s) (expected 2..3)"
+          }
+        ],
+        "stdout": "",
+        "stderr": "agent: tool call is not valid JSON (Unterminated string starting at: line 1 column 9 (char 8)): '{\"city\":\"e'\n",
+        "label": "corrupt-tool-call / naive"
+      },
+      "hardened_agent": {
+        "plan": "corrupt-tool-call",
+        "description": "The first response is a finished tool call whose arguments are truncated, invalid JSON. A resilient client validates tool arguments before executing them and asks again.",
+        "mode": "mock",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "outagedrill.demo_agent",
+          "hardened"
+        ],
+        "passed": true,
+        "duration_seconds": 0.227,
+        "exit_code": 0,
+        "timed_out": false,
+        "started_at": "2026-12-26T10:16:59+00:00",
+        "requests": [
+          {
+            "index": 1,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "drill-model",
+            "stream": false,
+            "message_count": 1,
+            "tools": [
+              "get_weather"
+            ],
+            "fault": "corrupt_tool_call",
+            "label": "tool arguments truncated mid-JSON",
+            "injected": true,
+            "status": 200,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 0.11109,
+            "finished_at": 0.111296,
+            "duration_ms": 0.21,
+            "response_preview": "tool call get_weather arguments={\"city\":\"e",
+            "error": null
+          },
+          {
+            "index": 2,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "drill-model",
+            "stream": false,
+            "message_count": 1,
+            "tools": [
+              "get_weather"
+            ],
+            "fault": "pass",
+            "label": "pass through",
+            "injected": false,
+            "status": 200,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 0.213893,
+            "finished_at": 0.214018,
+            "duration_ms": 0.12,
+            "response_preview": "Mock reply from OutageDrill.",
+            "error": null
+          }
+        ],
+        "checks": [
+          {
+            "type": "exit_code",
+            "description": "the agent completes successfully",
+            "passed": true,
+            "detail": "observed exit code 0 (expected 0)"
+          },
+          {
+            "type": "request_count",
+            "description": "the malformed tool call is retried",
+            "passed": true,
+            "detail": "observed 2 request(s) (expected 2..3)"
+          }
+        ],
+        "stdout": "agent: Mock reply from OutageDrill.\n",
+        "stderr": "agent: rejecting malformed tool call from 'get_weather': Unterminated string starting at: line 1 column 9 (char 8)\n",
+        "label": "corrupt-tool-call / hardened"
+      }
+    },
+    {
+      "id": "failover-503",
+      "name": "failover-503",
+      "description": "The primary model is unavailable with HTTP 503. A resilient client switches to its fallback model instead of failing.",
+      "naive_agent": {
+        "plan": "failover-503",
+        "description": "The primary model is unavailable with HTTP 503. A resilient client switches to its fallback model instead of failing.",
+        "mode": "mock",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "outagedrill.demo_agent",
+          "naive"
+        ],
+        "passed": false,
+        "duration_seconds": 0.138,
+        "exit_code": 1,
+        "timed_out": false,
+        "started_at": "2026-12-26T10:16:59+00:00",
+        "requests": [
+          {
+            "index": 1,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "primary-model",
+            "stream": false,
+            "message_count": 1,
+            "tools": [],
+            "fault": "server_error",
+            "label": "server error (503)",
+            "injected": true,
+            "status": 503,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 0.124015,
+            "finished_at": 0.124201,
+            "duration_ms": 0.19,
+            "response_preview": "The engine is temporarily overloaded. Please retry.",
+            "error": null
+          }
+        ],
+        "checks": [
+          {
+            "type": "exit_code",
+            "description": "the agent completes successfully",
+            "passed": false,
+            "detail": "observed exit code 1 (expected 0)"
+          },
+          {
+            "type": "request_count",
+            "description": "a second request is made",
+            "passed": false,
+            "detail": "observed 1 request(s) (expected 2..3)"
+          },
+          {
+            "type": "request_model",
+            "description": "the client fails over to fallback-model",
+            "passed": false,
+            "detail": "request 2 was not made (observed 1 request(s))"
+          }
+        ],
+        "stdout": "",
+        "stderr": "agent: request failed with HTTP 503: The engine is temporarily overloaded. Please retry.\n",
+        "label": "failover-503 / naive"
+      },
+      "hardened_agent": {
+        "plan": "failover-503",
+        "description": "The primary model is unavailable with HTTP 503. A resilient client switches to its fallback model instead of failing.",
+        "mode": "mock",
+        "command": [
+          "C:\\Python314\\python.exe",
+          "-m",
+          "outagedrill.demo_agent",
+          "hardened"
+        ],
+        "passed": true,
+        "duration_seconds": 0.228,
+        "exit_code": 0,
+        "timed_out": false,
+        "started_at": "2026-12-26T10:16:59+00:00",
+        "requests": [
+          {
+            "index": 1,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "primary-model",
+            "stream": false,
+            "message_count": 1,
+            "tools": [],
+            "fault": "server_error",
+            "label": "server error (503)",
+            "injected": true,
+            "status": 503,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 0.097095,
+            "finished_at": 0.097213,
+            "duration_ms": 0.12,
+            "response_preview": "The engine is temporarily overloaded. Please retry.",
+            "error": null
+          },
+          {
+            "index": 2,
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "protocol": "openai",
+            "model": "fallback-model",
+            "stream": false,
+            "message_count": 1,
+            "tools": [],
+            "fault": "pass",
+            "label": "pass through",
+            "injected": false,
+            "status": 200,
+            "upstream": false,
+            "retry_after": null,
+            "started_at": 0.216659,
+            "finished_at": 0.216816,
+            "duration_ms": 0.16,
+            "response_preview": "Mock reply from OutageDrill.",
+            "error": null
+          }
+        ],
+        "checks": [
+          {
+            "type": "exit_code",
+            "description": "the agent completes successfully",
+            "passed": true,
+            "detail": "observed exit code 0 (expected 0)"
+          },
+          {
+            "type": "request_count",
+            "description": "a second request is made",
+            "passed": true,
+            "detail": "observed 2 request(s) (expected 2..3)"
+          },
+          {
+            "type": "request_model",
+            "description": "the client fails over to fallback-model",
+            "passed": true,
+            "detail": "request 2 used model 'fallback-model' (expected 'fallback-model')"
+          }
+        ],
+        "stdout": "agent: Mock reply from OutageDrill. (served by fallback-model)\n",
+        "stderr": "agent: primary-model returned HTTP 503; failing over\n",
+        "label": "failover-503 / hardened"
+      }
+    }
+  ]
+}

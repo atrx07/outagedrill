@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "name": "rate-limit-429",
+  "description": "The first call is rate limited with Retry-After: 1. A resilient client waits and retries instead of surfacing the 429.",
+  "steps": [
+    {
+      "fault": "rate_limit",
+      "retry_after": 1,
+      "message": "Rate limit reached for drill-model. Please retry after 1 second."
+    }
+  ],
+  "checks": [
+    {"type": "exit_code", "equals": 0, "description": "the agent completes successfully"},
+    {"type": "request_count", "min": 2, "max": 3, "description": "the 429 is retried, without a retry storm"},
+    {"type": "min_gap", "after_request": 1, "seconds": 0.9, "description": "the client honours Retry-After: 1"}
+  ],
+  "timeout_seconds": 15
+}
