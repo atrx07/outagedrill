@@ -596,13 +596,49 @@ def test_on_event_callback_receives_finished_snapshot(make_proxy) -> None:
     proxy = make_proxy({"name": "events", "steps": [{"fault": "rate_limit", "retry_after": 0}]}, on_event=events.append)
     assert proxy.json_request(OPENAI_BODY)[0] == 429
     assert proxy.json_request(OPENAI_BODY)[0] == 200
-    # The callback fires on the handler thread just after the response is sent.
-    deadline = time.time() + 2.0
-    while len(events) < 2 and time.time() < deadline:
-        time.sleep(0.01)
     assert [event["status"] for event in events] == [429, 200]
     assert [event["fault"] for event in events] == ["rate_limit", "pass"]
     assert all(event["finished_at"] is not None for event in events)
+
+
+def _delay_finish(monkeypatch: pytest.MonkeyPatch) -> None:
+    from outagedrill.proxy import DrillState
+
+    original_finish = DrillState.finish
+
+    def slow_finish(self: Any, *args: Any, **kwargs: Any) -> None:
+        # Record finalization must happen before the response is delivered; a
+        # response sent first would arrive while this sleep is still running.
+        time.sleep(0.2)
+        original_finish(self, *args, **kwargs)
+
+    monkeypatch.setattr(DrillState, "finish", slow_finish)
+
+
+def test_mock_record_is_finished_before_response_arrives(make_proxy, monkeypatch) -> None:
+    _delay_finish(monkeypatch)
+    proxy = make_proxy({"name": "ordering", "steps": []})
+    status, _, data = proxy.json_request(OPENAI_BODY)
+    assert status == 200
+    assert data["id"] == "chatcmpl-drill-1"
+    record = proxy.server.state.records()[0]
+    assert record["status"] == 200
+    assert record["upstream"] is False
+    assert record["finished_at"] is not None
+
+
+def test_upstream_record_is_finished_before_response_arrives(make_proxy, upstream_factory, monkeypatch) -> None:
+    _delay_finish(monkeypatch)
+    upstream = upstream_factory("json")
+    proxy = make_proxy({"name": "ordering", "steps": []}, mode="upstream", upstream=upstream.base_url)
+    status, _, data = proxy.json_request(ANTHROPIC_BODY, path="/v1/messages")
+    assert status == 200
+    assert data["id"] == "upstream-1"
+    assert upstream.requests[0]["path"] == "/v1/messages"
+    record = proxy.server.state.records()[0]
+    assert record["status"] == 200
+    assert record["upstream"] is True
+    assert record["finished_at"] is not None
 
 
 def test_server_bind_skips_reverse_dns(make_proxy, monkeypatch) -> None:

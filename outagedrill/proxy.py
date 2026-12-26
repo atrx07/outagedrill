@@ -531,11 +531,12 @@ class DrillHandler(BaseHTTPRequestHandler):
         text = state.plan.mock.text
         if record.stream:
             frames = mock_text_frames(protocol, self._request_id(record), record.model, text)
+            state.finish(record, 200, response_preview=text)
             self._write_frames(frames)
         else:
             payload = mock_text_json(protocol, self._request_id(record), record.model, text, body)
+            state.finish(record, 200, response_preview=text)
             self._send_json(200, payload)
-        state.finish(record, 200, response_preview=text)
 
     @staticmethod
     def _request_id(record: DrillRequest) -> str:
@@ -556,21 +557,22 @@ class DrillHandler(BaseHTTPRequestHandler):
                 seen += 1
                 if seen >= limit:
                     break
-        self._write_frames(selected)
         self.server.state.finish(
             record,
             200,
             response_preview=f"stream cut after {seen} content chunk(s)",
         )
+        self._write_frames(selected)
 
     def _serve_empty(self, record: DrillRequest, body: dict[str, Any], protocol: str) -> None:
         if record.stream:
             frames = empty_frames(protocol, self._request_id(record), record.model)
+            self.server.state.finish(record, 200, response_preview="(empty content)")
             self._write_frames(frames)
         else:
             payload = empty_json(protocol, self._request_id(record), record.model)
+            self.server.state.finish(record, 200, response_preview="(empty content)")
             self._send_json(200, payload)
-        self.server.state.finish(record, 200, response_preview="(empty content)")
 
     def _serve_tool_corruption(
         self, record: DrillRequest, step: Step, body: dict[str, Any], protocol: str
@@ -579,13 +581,15 @@ class DrillHandler(BaseHTTPRequestHandler):
         args = make_truncated_args(body, protocol, tool_name)
         mode = step.mode or "truncated"
         request_id = self._request_id(record)
+        preview = f"tool call {tool_name} arguments={args}"
         if record.stream:
             frames = corrupt_tool_frames(protocol, request_id, record.model, tool_name, args, mode)
+            self.server.state.finish(record, 200, response_preview=preview)
             self._write_frames(frames)
         else:
             payload = corrupt_tool_json(protocol, request_id, record.model, tool_name, args, body)
+            self.server.state.finish(record, 200, response_preview=preview)
             self._send_json(200, payload)
-        self.server.state.finish(record, 200, response_preview=f"tool call {tool_name} arguments={args}")
 
     def _serve_local_error(self, record: DrillRequest, step: Step, protocol: str) -> None:
         state = self.server.state
@@ -621,8 +625,8 @@ class DrillHandler(BaseHTTPRequestHandler):
             headers["Retry-After"] = header_value
 
         payload = make_error(_error_protocol(protocol), status, preview, code=code)
-        self._send_json(status, payload, extra_headers=headers or None)
         state.finish(record, status, retry_after=retry_after, response_preview=preview)
+        self._send_json(status, payload, extra_headers=headers or None)
 
     # -- upstream mode -------------------------------------------------------------
 
@@ -710,19 +714,28 @@ class DrillHandler(BaseHTTPRequestHandler):
                     content_type=content_type,
                     extra_headers=_relay_response_headers(response.getheaders(), sse=True),
                 )
+                preview = f"upstream SSE stream (HTTP {status})"
+                finished = False
                 for event in _iter_sse_events(response):
+                    # Finalize before relaying the completion signal so a client
+                    # that stops reading there still sees a finished record.
+                    if not finished and terminal_sse_event(protocol, event):
+                        state.finish(record, status, upstream=True, response_preview=preview)
+                        finished = True
                     self._write(event)
-                state.finish(record, status, upstream=True, response_preview=f"upstream SSE stream (HTTP {status})")
+                if not finished:
+                    state.finish(record, status, upstream=True, response_preview=preview)
                 return
 
             payload = response.read()
+            preview = _preview_payload(payload, content_type)
+            state.finish(record, status, upstream=True, response_preview=preview)
             self._send_bytes(
                 status,
                 payload,
                 content_type=content_type,
                 extra_headers=_relay_response_headers(response.getheaders()),
             )
-            state.finish(record, status, upstream=True, response_preview=_preview_payload(payload, content_type))
         finally:
             if response is not None:
                 try:
