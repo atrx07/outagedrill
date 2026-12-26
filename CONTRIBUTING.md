@@ -44,7 +44,7 @@ Regenerate `docs/demo-report.json` and `docs/demo-report.html` when you change r
 | `outagedrill/cli.py`, `outagedrill/__main__.py` | `demo`, `validate`, `start`, and `run` subcommands |
 | `outagedrill/drills/*.json` | Bundled drill plans shipped as package data |
 | `tests/` | pytest suite (standard library + pytest only) |
-| `docs/` | Format reference and generated demo reports |
+| `docs/` | Format reference, generated demo reports, and the GitHub Pages landing redirect (`index.html`) |
 
 ## Making changes
 

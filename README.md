@@ -45,7 +45,7 @@ OutageDrill demo — 4 drills × 2 agents, no API key, no network
 Result: naive-agent passed 0/4 · hardened-agent passed 4/4 — drills found the gaps and the fixes
 ```
 
-The same demo rendered as a polished, self-contained page: [`docs/demo-report.html`](docs/demo-report.html) (raw data in [`docs/demo-report.json`](docs/demo-report.json)).
+The same demo rendered as a polished, self-contained page: [`docs/demo-report.html`](docs/demo-report.html) — or [view it live](https://atrx07.github.io/outagedrill/) (raw data in [`docs/demo-report.json`](docs/demo-report.json)).
 
 > Timings above come from one real run; they vary by a few milliseconds between machines.
 
